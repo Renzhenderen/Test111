@@ -1,61 +1,47 @@
-import java.util.*;
+import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
-        int t = sc.nextInt();
         
-        while (t-- > 0) {
-            int n = sc.nextInt();
-            int[] a = new int[n];
-            
-            for (int i = 0; i < n; i++) {
-                a[i] = sc.nextInt();
-            }
-            
-            // 计算原始陡峭值
-            long original = calculateSteepness(a);
-            long minSteepness = original;
-            
-            // 枚举所有可能的区间[l, r]
-            for (int l = 0; l < n; l++) {
-                for (int r = l; r < n; r++) {
-                    // 计算对区间[l, r]加1后的陡峭值变化
-                    long delta = 0;
-                    
-                    // 左边界的变化
-                    if (l > 0) {
-                        // 原来的差值
-                        long oldDiff = Math.abs(a[l] - a[l-1]);
-                        // 新的差值（a[l]加1后）
-                        long newDiff = Math.abs((a[l] + 1) - a[l-1]);
-                        delta += newDiff - oldDiff;
-                    }
-                    
-                    // 右边界的变化
-                    if (r < n - 1) {
-                        // 原来的差值
-                        long oldDiff = Math.abs(a[r+1] - a[r]);
-                        // 新的差值（a[r]加1后）
-                        long newDiff = Math.abs(a[r+1] - (a[r] + 1));
-                        delta += newDiff - oldDiff;
-                    }
-                    
-                    minSteepness = Math.min(minSteepness, original + delta);
-                }
-            }
-            
-            System.out.println(minSteepness);
+        // 读取输入
+        long x = sc.nextLong(); // 初始生命值
+        long s = sc.nextLong(); // 每关临时生命值
+        int n = sc.nextInt();   // 关卡数
+        
+        long[] a = new long[n]; // 每关失去的生命值
+        for (int i = 0; i < n; i++) {
+            a[i] = sc.nextLong();
         }
         
         sc.close();
-    }
-    
-    private static long calculateSteepness(int[] a) {
-        long sum = 0;
-        for (int i = 1; i < a.length; i++) {
-            sum += Math.abs(a[i] - a[i-1]);
+        
+        // 模拟闯关过程
+        long hp = x; // 当前生命值
+        
+        for (int i = 0; i < n; i++) {
+            long damage = a[i]; // 本关伤害
+            
+            // 优先扣除临时生命值
+            if (damage <= s) {
+                // 临时生命值足够抵挡所有伤害
+                // 生命值不变
+            } else {
+                // 临时生命值不够，需要扣除永久生命值
+                long remainDamage = damage - s;
+                hp -= remainDamage;
+                
+                // 检查是否倒下
+                if (hp < 1) {
+                    System.out.println("NO");
+                    System.out.println(i + 1); // 关卡编号从1开始
+                    return;
+                }
+            }
         }
-        return sum;
+        
+        // 成功通关
+        System.out.println("YES");
+        System.out.println(hp);
     }
 }
