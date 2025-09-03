@@ -1,61 +1,66 @@
+import java.io.*;
 import java.util.*;
 
 public class Main {
-    public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
-        int t = sc.nextInt();
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        int n = Integer.parseInt(br.readLine());
         
-        while (t-- > 0) {
-            int n = sc.nextInt();
-            int[] a = new int[n];
-            
-            for (int i = 0; i < n; i++) {
-                a[i] = sc.nextInt();
-            }
-            
-            // 计算原始陡峭值
-            long original = calculateSteepness(a);
-            long minSteepness = original;
-            
-            // 枚举所有可能的区间[l, r]
-            for (int l = 0; l < n; l++) {
-                for (int r = l; r < n; r++) {
-                    // 计算对区间[l, r]加1后的陡峭值变化
-                    long delta = 0;
-                    
-                    // 左边界的变化
-                    if (l > 0) {
-                        // 原来的差值
-                        long oldDiff = Math.abs(a[l] - a[l-1]);
-                        // 新的差值（a[l]加1后）
-                        long newDiff = Math.abs((a[l] + 1) - a[l-1]);
-                        delta += newDiff - oldDiff;
-                    }
-                    
-                    // 右边界的变化
-                    if (r < n - 1) {
-                        // 原来的差值
-                        long oldDiff = Math.abs(a[r+1] - a[r]);
-                        // 新的差值（a[r]加1后）
-                        long newDiff = Math.abs(a[r+1] - (a[r] + 1));
-                        delta += newDiff - oldDiff;
-                    }
-                    
-                    minSteepness = Math.min(minSteepness, original + delta);
-                }
-            }
-            
-            System.out.println(minSteepness);
+        long[] a = new long[n];
+        StringTokenizer st = new StringTokenizer(br.readLine());
+        for (int i = 0; i < n; i++) {
+            a[i] = Long.parseLong(st.nextToken());
         }
         
-        sc.close();
+        // 计算前缀和
+        long[] pre = new long[n + 1];
+        for (int i = 0; i < n; i++) {
+            pre[i + 1] = pre[i] + a[i];
+        }
+        
+        long total = pre[n];
+        // 二分查找的范围：最小值是数组最大元素，最大值是总和
+        long maxElement = 0;
+        for (int i = 0; i < n; i++) {
+            maxElement = Math.max(maxElement, a[i]);
+        }
+        
+        long left = maxElement, right = total;
+        long ans = total;
+        
+        // 二分查找答案
+        while (left <= right) {
+            long mid = (left + right) / 2;
+            if (canSplit(pre, n, mid)) {
+                ans = mid;
+                right = mid - 1;
+            } else {
+                left = mid + 1;
+            }
+        }
+        
+        System.out.println(ans);
     }
     
-    private static long calculateSteepness(int[] a) {
-        long sum = 0;
-        for (int i = 1; i < a.length; i++) {
-            sum += Math.abs(a[i] - a[i-1]);
+    // 判断是否能将数组分成3块，使得每块和都不超过maxSum
+    private static boolean canSplit(long[] pre, int n, long maxSum) {
+        // 枚举第一个分割点i（第一块是[0...i]）
+        for (int i = 0; i < n - 2; i++) {
+            long sum1 = pre[i + 1];
+            if (sum1 > maxSum) continue;
+            
+            // 枚举第二个分割点j（第二块是[i+1...j]）
+            for (int j = i + 1; j < n - 1; j++) {
+                long sum2 = pre[j + 1] - pre[i + 1];
+                if (sum2 > maxSum) continue;
+                
+                // 第三块是[j+1...n-1]
+                long sum3 = pre[n] - pre[j + 1];
+                if (sum3 <= maxSum) {
+                    return true;
+                }
+            }
         }
-        return sum;
+        return false;
     }
 }
