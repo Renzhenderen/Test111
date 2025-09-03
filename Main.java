@@ -13,6 +13,12 @@ public class Main {
                 a[i] = sc.nextInt();
             }
             
+            // 特殊情况：只有一个元素
+            if (n == 1) {
+                System.out.println(0);
+                continue;
+            }
+            
             // 计算原始陡峭值
             long original = calculateSteepness(a);
             long minSteepness = original;
@@ -23,21 +29,21 @@ public class Main {
                     // 计算对区间[l, r]加1后的陡峭值变化
                     long delta = 0;
                     
-                    // 左边界的变化
+                    // 左边界的变化（如果存在）
                     if (l > 0) {
-                        // 原来的差值
+                        // 原来的差值: |a[l] - a[l-1]|
+                        // 新的差值: |(a[l] + 1) - a[l-1]| = |a[l] - a[l-1] + 1|
                         long oldDiff = Math.abs(a[l] - a[l-1]);
-                        // 新的差值（a[l]加1后）
-                        long newDiff = Math.abs((a[l] + 1) - a[l-1]);
+                        long newDiff = Math.abs(a[l] - a[l-1] + 1);
                         delta += newDiff - oldDiff;
                     }
                     
-                    // 右边界的变化
+                    // 右边界的变化（如果存在）
                     if (r < n - 1) {
-                        // 原来的差值
+                        // 原来的差值: |a[r+1] - a[r]|
+                        // 新的差值: |a[r+1] - (a[r] + 1)| = |a[r+1] - a[r] - 1|
                         long oldDiff = Math.abs(a[r+1] - a[r]);
-                        // 新的差值（a[r]加1后）
-                        long newDiff = Math.abs(a[r+1] - (a[r] + 1));
+                        long newDiff = Math.abs(a[r+1] - a[r] - 1);
                         delta += newDiff - oldDiff;
                     }
                     
