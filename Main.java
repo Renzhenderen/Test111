@@ -17,26 +17,35 @@ public class Main {
             long original = calculateSteepness(a);
             long minSteepness = original;
             
-            // 枚举所有可能的区间[l, r]
+            // 特殊情况：如果数组只有一个元素，陡峭值始终为0
+            if (n == 1) {
+                System.out.println(0);
+                continue;
+            }
+            
+            // 枚举所有可能的区间[l, r]，包括不进行任何操作的情况
             for (int l = 0; l < n; l++) {
                 for (int r = l; r < n; r++) {
                     // 计算对区间[l, r]加1后的陡峭值变化
                     long delta = 0;
                     
-                    // 左边界的变化
+                    // 重要观察：区间内部的元素之间的差值不变
+                    // 只有边界处的差值会改变
+                    
+                    // 左边界的变化：a[l-1]和a[l]的差值变化
                     if (l > 0) {
-                        // 原来的差值
+                        // 原差值：|a[l] - a[l-1]|
+                        // 新差值：|(a[l]+1) - a[l-1]|
                         long oldDiff = Math.abs(a[l] - a[l-1]);
-                        // 新的差值（a[l]加1后）
                         long newDiff = Math.abs((a[l] + 1) - a[l-1]);
                         delta += newDiff - oldDiff;
                     }
                     
-                    // 右边界的变化
+                    // 右边界的变化：a[r]和a[r+1]的差值变化
                     if (r < n - 1) {
-                        // 原来的差值
+                        // 原差值：|a[r+1] - a[r]|
+                        // 新差值：|a[r+1] - (a[r]+1)|
                         long oldDiff = Math.abs(a[r+1] - a[r]);
-                        // 新的差值（a[r]加1后）
                         long newDiff = Math.abs(a[r+1] - (a[r] + 1));
                         delta += newDiff - oldDiff;
                     }
