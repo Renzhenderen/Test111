@@ -1,61 +1,53 @@
 import java.util.*;
 
 public class Main {
-    public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
-        int t = sc.nextInt();
+    static class Orange {
+        int a, b; // 酸度和甜度
         
-        while (t-- > 0) {
-            int n = sc.nextInt();
-            int[] a = new int[n];
-            
-            for (int i = 0; i < n; i++) {
-                a[i] = sc.nextInt();
-            }
-            
-            // 计算原始陡峭值
-            long original = calculateSteepness(a);
-            long minSteepness = original;
-            
-            // 枚举所有可能的区间[l, r]
-            for (int l = 0; l < n; l++) {
-                for (int r = l; r < n; r++) {
-                    // 计算对区间[l, r]加1后的陡峭值变化
-                    long delta = 0;
-                    
-                    // 左边界的变化
-                    if (l > 0) {
-                        // 原来的差值
-                        long oldDiff = Math.abs(a[l] - a[l-1]);
-                        // 新的差值（a[l]加1后）
-                        long newDiff = Math.abs((a[l] + 1) - a[l-1]);
-                        delta += newDiff - oldDiff;
-                    }
-                    
-                    // 右边界的变化
-                    if (r < n - 1) {
-                        // 原来的差值
-                        long oldDiff = Math.abs(a[r+1] - a[r]);
-                        // 新的差值（a[r]加1后）
-                        long newDiff = Math.abs(a[r+1] - (a[r] + 1));
-                        delta += newDiff - oldDiff;
-                    }
-                    
-                    minSteepness = Math.min(minSteepness, original + delta);
-                }
-            }
-            
-            System.out.println(minSteepness);
+        Orange(int a, int b) {
+            this.a = a;
+            this.b = b;
         }
-        
-        sc.close();
     }
     
-    private static long calculateSteepness(int[] a) {
-        long sum = 0;
-        for (int i = 1; i < a.length; i++) {
-            sum += Math.abs(a[i] - a[i-1]);
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+        int k = sc.nextInt();
+        
+        Orange[] oranges = new Orange[n];
+        for (int i = 0; i < n; i++) {
+            oranges[i] = new Orange(0, 0);
         }
-        return sum;
+        
+        // 读取酸度
+        for (int i = 0; i < n; i++) {
+            oranges[i].a = sc.nextInt();
+        }
+        
+        // 读取甜度
+        for (int i = 0; i < n; i++) {
+            oranges[i].b = sc.nextInt();
+        }
+        
+        // 排序：甜度降序，甜度相同时酸度升序
+        Arrays.sort(oranges, new Comparator<Orange>() {
+            @Override
+            public int compare(Orange o1, Orange o2) {
+                if (o1.b != o2.b) {
+                    return Integer.compare(o2.b, o1.b); // 甜度降序
+                }
+                return Integer.compare(o1.a, o2.a); // 酸度升序
+            }
+        });
+        
+        long totalA = 0, totalB = 0;
+        for (int i = 0; i < k; i++) {
+            totalA += oranges[i].a;
+            totalB += oranges[i].b;
+        }
+        
+        System.out.println(totalA + " " + totalB);
+        sc.close();
     }
 }
